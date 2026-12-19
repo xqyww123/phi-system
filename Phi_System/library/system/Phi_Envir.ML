@@ -277,11 +277,18 @@ structure Thesis = Proof_Data (
   val init = K []
 )
 
+val thesisN = "\<phi>thesis"
+val targetN = "\<phi>target"
+
+(*bound by every block, like ?thesis: never folded by the printer (Show_Term_Bindings)*)
+val _ = Theory.setup (Context.theory_map
+  (fold Show_Term_Bindings.declare_automatic [thesisN, targetN]))
+
 fun put_thesis thesis ctxt =
   let val prevs = Thesis.get ctxt
       fun bind_term i tm =
-            Variable.maybe_bind_term (("\<phi>thesis", i), SOME tm)
-         #> Variable.maybe_bind_term (("\<phi>target", i), try Phi_Syntax.dest_target_assertion tm)
+            Variable.maybe_bind_term ((thesisN, i), SOME tm)
+         #> Variable.maybe_bind_term ((targetN, i), try Phi_Syntax.dest_target_assertion tm)
    in ctxt
       |> Thesis.map (fn L => thesis :: L)
       |> bind_term 0 (Thm.term_of thesis)

@@ -119,6 +119,8 @@ fun update_val b rule ctxt =
             [(Binding.name_of b, (Thm.cterm_of ctxt' (Free (vname, T)), K V))]
      |> Proof_Context.maybe_bind_term ((Binding.name_of b,0),
                                        Option.map (Thm.term_of o fst) V)
+     (*the system computed the value, not the user: ?x is never folded by the printer*)
+     |> Context.proof_map (Show_Term_Bindings.declare_automatic xname)
   end
 
 val value_assigner_id = "val"
