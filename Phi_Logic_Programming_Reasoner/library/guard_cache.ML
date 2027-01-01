@@ -187,7 +187,10 @@ val Guard_Budget = Const (\<^const_name>\<open>Guard_Budget\<close>, budgetT -->
 (*Nesting -- a prove_or_refute call re-entered from inside the judge -- enhances a
   second batch of variables and a second simproc on the same chain; each simproc
   answers only the names in its own table.  Not designed for; the simproc never
-  calls back into PLPR.*)
+  calls back into PLPR.
+
+  The simproc counts the proofs of the budget premises, so the simplifier must not
+  take the theorem of an earlier proof for a later one (without_conditions_once).*)
 fun enhance_with_lemmas ctxt =
   case Guard_Lemmas.get ctxt of
     [] => ctxt
@@ -219,7 +222,10 @@ fun enhance_with_lemmas ctxt =
                                     else NONE
                         | NONE => NONE)
                    | _ => NONE}
-       in ctxt1 |> Raw_Simplifier.add_proc simproc |> (fn c => c addsimps rules)
+       in ctxt1
+          |> Looping_Simp.without_conditions_once
+          |> Raw_Simplifier.add_proc simproc
+          |> (fn c => c addsimps rules)
       end
 
 end
