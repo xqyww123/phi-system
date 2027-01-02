@@ -787,10 +787,11 @@ fun gen_reason ctxt00 (handlers, trace, limit, tactics) =
                 subgoal_statistics) =
             let val _ = if backtrack_mode = NO_EXPLORATIVE_BACKTRACK then () else ()
                 val _ = if iter > limit
-                        then error "The reasoning reaches the limit of the number of reasoning steps.\n\
-                                   \Perhaps an infinite loop is encountered.\nOtherwise, \
-                                   \you can set \<phi>reasoning_step_limit to increase the limit of the steps\
-                                   \if it is too small."
+                        then error ("The reasoning reaches the limit of the number of reasoning steps.\n\
+                                    \Perhaps an infinite loop is encountered.\n\
+                                    \If you are sure that more steps are needed, increase the limit by \
+                                    \\"declare [[\<phi>reasoning_step_limit = " ^
+                                    string_of_int (2 * limit) ^ "]]\"")
                         else ()
                 datatype transition = NORMAL of (context_state * context_state Seq.seq) option
                                     | GO_EXPLORATIVE_BACKTRACKING
